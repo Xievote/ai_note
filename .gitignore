@@ -1,0 +1,46 @@
+# ============================================================
+# AI 笔记 · Git 忽略规则
+# 原则：源码/文档/静态资源入库；本机数据、密钥、依赖、运行时产物一律不入库
+# ============================================================
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.python-version
+
+# ---- 环境变量与密钥 ----
+.env
+.env.local
+*.pem
+*.key
+
+# ---- 本机笔记数据（含笔记正文与 API Key，绝不上传）----
+backend/ai_notes.db
+backend/ai_notes.db-*
+backend/ai_notes.db-journal
+*.sqlite
+*.sqlite3
+
+# ---- 用户上传的图片（保留空目录占位）----
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# ---- 运行时生成 ----
+.app-token
+launcher.log
+*.log
+app.ico
+.app-profile/
+app-profile/
+
+# ---- 编辑器 / 操作系统 ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

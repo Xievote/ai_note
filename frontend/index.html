@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 笔记 · 蓝白工作台</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+
+<div class="app-shell">
+  <!-- ============ 左侧栏 ============ -->
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="brand-logo">AI</div>
+      <div class="brand-text"><h1>AI 笔记</h1><p>记录 · 整理 · 智能总结</p></div>
+    </div>
+
+    <nav class="nav-quick">
+      <button class="nav-item active" data-view="all">📘 <span>全部笔记</span><span class="pill" id="countAll">0</span></button>
+      <button class="nav-item" data-view="memos">✍️ <span>随记</span><span class="pill" id="countMemos">0</span></button>
+      <button class="nav-item" id="btnSummary">✨ <span>AI 总结</span></button>
+    </nav>
+
+    <div class="dir-head">
+      <span>目录 <em>最多三层</em></span>
+      <button id="btnNewRoot" class="icon-btn" title="新建一级目录">＋</button>
+    </div>
+    <div id="dirTree" class="dir-tree"></div>
+
+    <div class="sidebar-foot">
+      <button class="nav-item" id="btnSettings">⚙️ <span>设置 / API Key</span></button>
+      <div class="hint" id="modelHint">模型：加载中…</div>
+    </div>
+  </aside>
+
+  <!-- ============ 主内容区 ============ -->
+  <main class="main">
+    <header class="topbar glass">
+      <div class="topbar-title">
+        <h2 id="viewTitle">全部笔记</h2>
+        <p id="viewSub">所有笔记按最近编辑时间排序</p>
+      </div>
+      <div class="top-actions">
+        <input id="searchInput" class="search" placeholder="搜索标题或正文…" autocomplete="off">
+        <button id="btnNewNote" class="btn primary">＋ 新建笔记</button>
+        <button id="btnNewMemo" class="btn ghost">✍️ 写随记</button>
+      </div>
+    </header>
+
+    <section id="noteList" class="note-grid"></section>
+    <div id="emptyState" class="empty glass hidden">
+      <div class="empty-icon">📝</div>
+      <h3>这里还没有笔记</h3>
+      <p>点右上角「新建笔记」开始记录，或随手写下一条随记。</p>
+    </div>
+  </main>
+</div>
+
+<!-- ============ 编辑器弹层 ============ -->
+<div id="editorModal" class="modal hidden">
+  <div class="modal-card glass editor-card">
+    <div class="modal-head">
+      <input id="noteTitle" class="title-input" placeholder="笔记标题">
+      <button class="icon-btn" data-close="editorModal" title="关闭">✕</button>
+    </div>
+    <div class="toolbar">
+      <select id="fontSize" class="mini-select" title="文字大小">
+        <option value="">字号</option>
+        <option value="2">小</option>
+        <option value="3">正常</option>
+        <option value="5">大</option>
+        <option value="7">特大</option>
+      </select>
+      <button class="tool-btn" data-cmd="bold" title="加粗"><b>B</b></button>
+      <button class="tool-btn" data-cmd="italic" title="斜体"><i>I</i></button>
+      <button class="tool-btn" data-cmd="underline" title="下划线"><u>U</u></button>
+      <button class="tool-btn" data-cmd="insertUnorderedList" title="项目列表">☰ 列表</button>
+      <button class="tool-btn" id="btnInsertImage" title="插入图片">🖼 图片</button>
+      <input type="file" id="imageInput" accept="image/*" hidden>
+      <span class="spacer"></span>
+      <select id="moveDirSelect" class="mini-select" title="归入目录"></select>
+      <button id="btnDeleteNote" class="btn danger-ghost">删除</button>
+      <button id="btnSaveNote" class="btn primary">保存</button>
+    </div>
+    <div id="editor" class="editor" contenteditable="true" data-placeholder="开始记录…支持文字、图片与字号调整"></div>
+    <div class="modal-foot"><span id="editorStatus">尚未保存</span><span class="foot-tip">Ctrl / ⌘ + S 快速保存</span></div>
+  </div>
+</div>
+
+<!-- ============ AI 总结弹层 ============ -->
+<div id="summaryModal" class="modal hidden">
+  <div class="modal-card glass wide-card">
+    <div class="modal-head">
+      <h3>✨ AI 笔记总结</h3>
+      <button class="icon-btn" data-close="summaryModal" title="关闭">✕</button>
+    </div>
+    <div class="sum-body">
+      <div class="sum-left">
+        <label class="field-label">时间范围（最多 30 天）</label>
+        <div class="range-chips">
+          <button class="range-chip" data-days="1">最近 1 天</button>
+          <button class="range-chip" data-days="7">最近 7 天</button>
+          <button class="range-chip" data-days="30">最近 30 天</button>
+        </div>
+        <div class="date-row">
+          <input type="date" id="sumStart"><span>至</span><input type="date" id="sumEnd">
+        </div>
+
+        <label class="field-label">模型厂商</label>
+        <select id="sumProvider" class="input"></select>
+        <label class="field-label">模型名（留空用默认）</label>
+        <input id="sumModel" class="input" placeholder="例如 deepseek-chat / qwen-plus">
+
+        <button id="btnRunSummary" class="btn primary block">✨ 立即总结</button>
+
+        <label class="field-label">历史总结</label>
+        <div id="summaryHistory" class="history-list"></div>
+      </div>
+
+      <div class="sum-right">
+        <div id="summaryPlaceholder" class="sum-placeholder">
+          <div class="empty-icon">🧠</div>
+          <p>选择时间范围后点击「立即总结」<br>结果会显示在这里</p>
+        </div>
+        <div id="summaryResultBox" class="hidden">
+          <div class="result-meta" id="sumMeta"></div>
+          <div id="sumContent" class="md-body"></div>
+          <div class="result-actions">
+            <select id="sumTargetDir" class="input" title="生成到哪个目录"></select>
+            <button id="btnSaveAsNote" class="btn primary">存为新笔记</button>
+            <button id="btnExportWord" class="btn ghost">导出 Word</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 设置弹层 ============ -->
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card glass settings-card">
+    <div class="modal-head">
+      <h3>⚙️ 设置</h3>
+      <button class="icon-btn" data-close="settingsModal" title="关闭">✕</button>
+    </div>
+    <div class="settings-body">
+      <h4 class="section-title">大模型 API</h4>
+      <label class="field-label">服务商</label>
+      <select id="setProvider" class="input"></select>
+
+      <label class="field-label">API Key（保存在本机数据库，不会回显明文）</label>
+      <div class="key-row">
+        <input id="setApiKey" class="input" type="password" placeholder="粘贴你的 API Key" autocomplete="off">
+        <button id="btnToggleKey" class="btn ghost mini">显示</button>
+        <button id="btnClearKey" class="btn ghost mini" title="清除已保存的密钥">清除</button>
+      </div>
+
+      <label class="field-label">Base URL（留空用服务商默认地址，可填代理）</label>
+      <input id="setBaseUrl" class="input" placeholder="https://api.openai.com/v1">
+      <label class="field-label">默认模型（留空用默认模型）</label>
+      <input id="setModel" class="input" placeholder="gpt-4o-mini">
+
+      <div class="test-row">
+        <button id="btnTestConn" class="btn ghost">🔌 测试连接</button>
+        <span id="testResult" class="test-result">填写 Key 后可先测试是否可用</span>
+      </div>
+
+      <div class="settings-foot">
+        <button id="btnSaveSettings" class="btn primary">保存设置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/js/app.js"></script>
+</body>
+</html>
