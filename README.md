@@ -24,7 +24,7 @@
 
 ## 二、环境说明
 
-本机实测：Python 3.13.14 ✅、PHP 7.3.4 ✅、pip 26.1.2 ✅；**FastAPI/SQLAlchemy/python-docx/requests 等原本一个都没装**，已在项目内独立 `.venv` 安装完毕（不污染全局 Python）。前端无需 Node.js 构建（仓库里虽有 node，仅用于可选的 `node --check` 语法检查）。
+环境要求：Python 3.10+（推荐 3.13）与 pip。第三方依赖统一安装到项目内的独立 `.venv`（不污染全局 Python），清单见下方；前端为原生 HTML/CSS/JS，**不需要 Node.js 参与运行或构建**。
 
 已安装依赖（`backend/requirements.txt`）：
 
@@ -59,8 +59,10 @@ python-multipart>=0.0.9
 
 ### 自检与排障（可选，仅排查时使用）
 
+> 以下命令全部使用**相对路径**，与项目放在哪个盘、哪个目录无关：在项目根目录（即 `启动笔记.vbs` 所在文件夹）打开命令行；涉及 `.venv` 的命令请切到 `backend` 目录。
+
 ```bat
-cd D:\code\AI_Notebook\note_wb\ai-notes
+:: 在项目根目录执行
 backend\.venv\Scripts\python.exe launcher.py --smoke
 ```
 
@@ -77,16 +79,16 @@ backend\.venv\Scripts\python.exe launcher.py --smoke
 ### 旧命令行方式（保留，非必需）
 
 ```bash
-cd D:/code/AI_Notebook/note_wb/ai-notes/backend
-.venv/Scripts/python.exe run.py     # 仅启动服务；此方式不注入令牌，仅供本机接口排障
+# 在 backend 目录执行；仅启动服务，不注入令牌，仅供本机接口排障
+.venv/Scripts/python.exe run.py
 ```
 
 > 正常使用时请用 `启动笔记.vbs`：只有桌面启动器会创建应用窗口并启用「仅桌面可访问」守卫。
 
-首次部署 / 重建环境（已完成，一般可跳过）：
+首次部署 / 重建环境（一般可跳过）：
 
 ```bash
-cd D:/code/AI_Notebook/note_wb/ai-notes/backend
+# 在 backend 目录执行
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 ```
@@ -224,7 +226,7 @@ set DATABASE_URL=mysql+pymysql://user:password@127.0.0.1:3306/ai_notes?charset=u
 - 总结范围按笔记 `updated_at` 圈定，**最多 30 天**，结束日期不能晚于今天；单篇正文截断 2000 字、整次 Prompt 上限 30000 字，防止超长。
 - **手动**：AI 总结弹层选范围 → 立即总结 → 存为新笔记 / 导出 Word。
 
-> ⚠️ 本机检测到系统代理，但当前代理连接外部 API 返回 502。若「测试连接」失败，请先确认代理可用，或改用能直连的服务商 / 中转地址。未配置 Key 时点总结会给出明确提示，不会静默失败。
+> ⚠️ 若网络需要走代理，请先确认代理可用；代理异常会让「测试连接」返回 502，可改用能直连的服务商或中转地址。未配置 Key 时点总结会给出明确提示，不会静默失败。
 
 ---
 
